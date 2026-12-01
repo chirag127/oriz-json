@@ -53,10 +53,16 @@ Astro (static) · React 19 islands · Tailwind v4 · PWA-installable · shared `
 
 ## Develop
 
+Use Node.js 22.23.4 or newer. CI installs the committed lockfile; shared packages
+resolve from npm rather than a sibling checkout. TypeScript stays on v6 because
+`@astrojs/check` does not yet support v7. The scoped Miniflare `ws` override selects
+8.23.0+ to fix GHSA-37g9-w4hg-h9qr without changing Wrangler's major version.
+
 ```bash
-npm install --legacy-peer-deps
+npm ci --legacy-peer-deps
 npm run dev
 npm test        # vitest — pure-logic unit tests
+npm run check   # Astro and TypeScript diagnostics
 npm run build   # static output → dist/
 ```
 
