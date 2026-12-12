@@ -43,3 +43,20 @@ describe('flatten', () => {
     expect(rows).toContainEqual({ path: 'c.0', value: 2 })
   })
 })
+
+describe('csv quality', () => {
+  it('quotes cells that contain a non-comma delimiter', () => {
+    expect(jsonToCsv([{ a: 'x;y', b: 1 }], ';')).toBe('a;b\n"x;y";1')
+    expect(jsonToCsv([{ a: 'x\ty' }], '\t')).toBe('a\n"x\ty"')
+  })
+  it('reads quoted cells that span lines', () => {
+    expect(csvToJson('a,b\n"line1\nline2",2\n')).toEqual([{ a: 'line1\nline2', b: 2 }])
+  })
+  it('reads CRLF files and a BOM', () => {
+    expect(csvToJson('\uFEFFa,b\r\n1,2\r\n')).toEqual([{ a: 1, b: 2 }])
+  })
+  it('round trips tricky cells', () => {
+    const rows = [{ a: 'he said "hi"', b: 'x,y', c: 'l1\nl2' }]
+    expect(csvToJson(jsonToCsv(rows))).toEqual(rows)
+  })
+})

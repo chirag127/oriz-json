@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@chirag127/oriz-shell/
 import { downloadBlob, formatBytes, onDropZone, readAsText } from '@chirag127/oz-file'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { DiffEntry } from '../lib/diff'
-import { byteLength, formatJson, jsonStats, minifyJson, parseJson, sortKeys } from '../lib/json'
+import { byteLength, formatJson, jsonStats, minifyJson, parseJson, repairJson, sortKeys } from '../lib/json'
 import JsonTree from './JsonTree'
 
 type Tab = 'format' | 'tree' | 'query' | 'convert' | 'diff' | 'ai'
@@ -81,6 +81,14 @@ export default function JsonStudio() {
   const doMinify = () => {
     if (parsed.ok) setText(minifyJson(parsed.value))
   }
+  const [repairMsg, setRepairMsg] = useState('')
+  const doRepair = () => {
+    const fixed = parseJson(repairJson(text))
+    if (fixed.ok) {
+      setText(formatJson(fixed.value, indentVal))
+      setRepairMsg('Repaired.')
+    } else setRepairMsg('Could not repair this text automatically: ' + fixed.error)
+  }
   const doSort = (desc: boolean) => {
     if (parsed.ok) setText(formatJson(sortKeys(parsed.value, desc), indentVal))
   }
@@ -146,6 +154,8 @@ export default function JsonStudio() {
               onFormat={doFormat}
               onMinify={doMinify}
               onSort={doSort}
+              onRepair={doRepair}
+              repairMsg={repairMsg}
               onCopy={copy}
               copied={copied}
             />
@@ -275,6 +285,8 @@ function FormatPanel({
   onFormat,
   onMinify,
   onSort,
+  onRepair,
+  repairMsg,
   onCopy,
   copied,
 }: {
@@ -285,6 +297,8 @@ function FormatPanel({
   onFormat: () => void
   onMinify: () => void
   onSort: (desc: boolean) => void
+  onRepair: () => void
+  repairMsg: string
   onCopy: CopyFn
   copied: string
 }) {
@@ -318,6 +332,16 @@ function FormatPanel({
           Sort Z→A
         </Button>
       </div>
+      {!parsed.ok && text.trim() !== '' && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" onClick={onRepair}>
+            Repair JSON
+          </Button>
+          <span className="text-sm text-muted-foreground" aria-live="polite">
+            {repairMsg || 'Fixes comments, trailing commas, single quotes and bare keys.'}
+          </span>
+        </div>
+      )}
       {parsed.ok ? (
         <Output value={text} copied={copied} onCopy={onCopy} filename="formatted.json" />
       ) : (

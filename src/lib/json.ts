@@ -56,12 +56,15 @@ export function minifyJson(value: unknown): string {
   return JSON.stringify(value)
 }
 
+/** Code point order, the same in every browser and locale. */
+const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
+
 /** Recursively sort object keys (arrays keep order). Stable, deterministic. */
 export function sortKeys(value: unknown, desc = false): unknown {
   if (Array.isArray(value)) return value.map((v) => sortKeys(v, desc))
   if (value && typeof value === 'object') {
     const entries = Object.entries(value as Record<string, unknown>).sort(([a], [b]) =>
-      desc ? b.localeCompare(a) : a.localeCompare(b),
+      desc ? cmp(b, a) : cmp(a, b),
     )
     const out: Record<string, unknown> = {}
     for (const [k, v] of entries) out[k] = sortKeys(v, desc)
@@ -107,4 +110,59 @@ export function jsonStats(value: unknown, byteLen: number): JsonStats {
 /** UTF-8 byte length of a string. */
 export function byteLength(s: string): number {
   return new TextEncoder().encode(s).length
+}
+
+/**
+ * Best-effort repair of almost-JSON: strips comments and trailing commas, quotes bare keys and
+ * turns single-quoted strings into double-quoted ones. Text inside strings is never touched.
+ */
+export function repairJson(text: string): string {
+  let out = ''
+  let i = 0
+  const n = text.length
+  while (i < n) {
+    const ch = text[i]
+    if (ch === '"' || ch === "'") {
+      let j = i + 1
+      let body = ''
+      while (j < n && text[j] !== ch) {
+        if (text[j] === '\\' && j + 1 < n) {
+          body += text[j] + text[j + 1]
+          j += 2
+        } else {
+          body += text[j]
+          j++
+        }
+      }
+      if (ch === "'") body = body.replace(/\\'/g, "'").replace(/"/g, '\\"')
+      out += '"' + body + '"'
+      i = j + 1
+    } else if (ch === '/' && text[i + 1] === '/') {
+      while (i < n && text[i] !== '\n') i++
+    } else if (ch === '/' && text[i + 1] === '*') {
+      const end = text.indexOf('*/', i + 2)
+      i = end === -1 ? n : end + 2
+    } else if (/[-0-9]/.test(ch)) {
+      let j = i + 1
+      while (j < n && /[0-9.eE+-]/.test(text[j])) j++
+      out += text.slice(i, j)
+      i = j
+    } else if (/[A-Za-z_$]/.test(ch)) {
+      let j = i
+      while (j < n && /[\w$]/.test(text[j])) j++
+      const word = text.slice(i, j)
+      let k = j
+      while (k < n && /\s/.test(text[k])) k++
+      const isKey = text[k] === ':'
+      out += isKey || !/^(true|false|null)$/.test(word) ? '"' + word + '"' : word
+      i = j
+    } else if (ch === '}' || ch === ']') {
+      out = out.replace(/,\s*$/, '') + ch
+      i++
+    } else {
+      out += ch
+      i++
+    }
+  }
+  return out
 }

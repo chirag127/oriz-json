@@ -22,11 +22,10 @@ export function flatten(value: unknown, prefix = ''): FlatRow[] {
   return rows
 }
 
-const NEEDS_QUOTE = /[",\n\r]/
-
-function csvCell(v: unknown): string {
+function csvCell(v: unknown, delimiter = ','): string {
   const s = v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v)
-  return NEEDS_QUOTE.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+  const needs = s.includes(delimiter) || /["\n\r]/.test(s)
+  return needs ? `"${s.replace(/"/g, '""')}"` : s
 }
 
 /**
@@ -40,7 +39,7 @@ export function jsonToCsv(value: unknown, delimiter = ','): string {
   if (!allObjects) {
     // array of scalars/mixed → single "value" column
     const header = 'value'
-    const body = value.map((r) => csvCell(r)).join('\n')
+    const body = value.map((r) => csvCell(r, delimiter)).join('\n')
     return `${header}\n${body}`
   }
   const cols: string[] = []
@@ -49,9 +48,9 @@ export function jsonToCsv(value: unknown, delimiter = ','): string {
       if (!cols.includes(k)) cols.push(k)
     }
   }
-  const head = cols.map(csvCell).join(delimiter)
+  const head = cols.map((c) => csvCell(c, delimiter)).join(delimiter)
   const lines = (value as Record<string, unknown>[]).map((row) =>
-    cols.map((c) => csvCell(row[c])).join(delimiter),
+    cols.map((c) => csvCell(row[c], delimiter)).join(delimiter),
   )
   return [head, ...lines].join('\n')
 }
@@ -90,14 +89,48 @@ function coerce(s: string): unknown {
   return s
 }
 
+/** Parse CSV text into rows. Quoted cells may hold delimiters, quotes and line breaks. Strips a BOM. */
+export function parseCsv(text: string, delimiter = ','): string[][] {
+  const src = text.replace(/^﻿/, '')
+  const rows: string[][] = []
+  let row: string[] = []
+  let cur = ''
+  let inQuotes = false
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i]
+    if (inQuotes) {
+      if (ch === '"') {
+        if (src[i + 1] === '"') {
+          cur += '"'
+          i++
+        } else inQuotes = false
+      } else cur += ch
+    } else if (ch === '"') {
+      inQuotes = true
+    } else if (ch === delimiter) {
+      row.push(cur)
+      cur = ''
+    } else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && src[i + 1] === '\n') i++
+      row.push(cur)
+      rows.push(row)
+      row = []
+      cur = ''
+    } else cur += ch
+  }
+  if (cur !== '' || row.length > 0) {
+    row.push(cur)
+    rows.push(row)
+  }
+  return rows.filter((r) => r.some((c) => c.trim() !== ''))
+}
+
 /** CSV → JSON array of objects. First row = header. */
 export function csvToJson(text: string, delimiter = ','): unknown[] {
-  const rows = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter((r, i, a) => r !== '' || i < a.length - 1)
-  const nonEmpty = rows.filter((r) => r.trim() !== '')
-  if (nonEmpty.length === 0) return []
-  const header = splitCsvLine(nonEmpty[0], delimiter)
-  return nonEmpty.slice(1).map((line) => {
-    const cells = splitCsvLine(line, delimiter)
+  const rows = parseCsv(text, delimiter)
+  if (rows.length === 0) return []
+  const header = rows[0]
+  return rows.slice(1).map((cells) => {
     const obj: Record<string, unknown> = {}
     header.forEach((h, i) => {
       obj[h] = coerce(cells[i] ?? '')

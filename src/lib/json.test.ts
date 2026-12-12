@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseJson, formatJson, minifyJson, sortKeys, jsonStats, byteLength, lineColFromPos } from './json'
+import { parseJson, formatJson, minifyJson, sortKeys, jsonStats, byteLength, lineColFromPos, repairJson } from './json'
 
 describe('parseJson', () => {
   it('parses valid json', () => {
@@ -56,5 +56,29 @@ describe('byteLength / lineCol', () => {
   })
   it('line col from pos', () => {
     expect(lineColFromPos('ab\ncd', 4)).toEqual({ line: 2, col: 2 })
+  })
+})
+
+describe('repairJson', () => {
+  it('removes trailing commas', () => {
+    expect(JSON.parse(repairJson('{"a":[1,2,],}'))).toEqual({ a: [1, 2] })
+  })
+  it('removes comments', () => {
+    expect(JSON.parse(repairJson('{\n // note\n "a": 1 /* x */\n}'))).toEqual({ a: 1 })
+  })
+  it('quotes keys and converts single quotes', () => {
+    expect(JSON.parse(repairJson("{a: 'b', c: 1}"))).toEqual({ a: 'b', c: 1 })
+  })
+  it('leaves text inside strings alone', () => {
+    expect(JSON.parse(repairJson('{"u":"http://x.com/a,]"}'))).toEqual({ u: 'http://x.com/a,]' })
+  })
+  it('leaves valid JSON unchanged in meaning', () => {
+    expect(JSON.parse(repairJson('{"a":[1,{"b":null}]}'))).toEqual({ a: [1, { b: null }] })
+  })
+})
+
+describe('sortKeys determinism', () => {
+  it('orders by code point, not locale', () => {
+    expect(minifyJson(sortKeys({ b: 1, B: 2, a: 3 }))).toBe('{"B":2,"a":3,"b":1}')
   })
 })
