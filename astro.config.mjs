@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config'
 import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
-import AstroPWA from '@vite-pwa/astro'
+import { AstroPWAIntegration as AstroPWA } from '@vite-pwa/astro'
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
@@ -14,7 +14,7 @@ export default defineConfig({
     AstroPWA({
       registerType: 'autoUpdate',
       injectRegister: null,
-      includeAssets: ['favicon.svg', 'robots.txt', 'icons/*.png', 'icons/*.svg'],
+      includeAssets: ['favicon.svg', 'robots.txt', 'icons/apple-touch-icon.png', 'icons/icon.svg'],
       manifest: {
         name: 'oriz JSON',
         short_name: 'JSON',

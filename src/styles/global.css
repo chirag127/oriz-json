@@ -1,0 +1,74 @@
+@import '@chirag127/oriz-design/globals.css';
+@source '../../node_modules/@chirag127/oriz-shell/src';
+
+/* Studio aliases: map the legacy studio tokens onto the shared oriz-design tokens. */
+:root {
+  --oz-bg: var(--background);
+  --oz-fg: var(--foreground);
+  --oz-muted: var(--muted-foreground);
+  --oz-accent-fg: var(--primary-foreground);
+  --oz-font-mono: var(--font-mono);
+  --oz-radius-s: var(--radius-sm);
+  --oz-radius-m: var(--radius-md);
+  --oz-radius-l: var(--radius-lg);
+  --oz-radius-full: 9999px;
+  --oz-space-3: 0.75rem;
+  --oz-space-4: 1rem;
+  --oz-space-5: 1.25rem;
+  --oz-space-6: 1.5rem;
+  --oz-space-8: 2rem;
+  --oz-space-12: 3rem;
+  --oz-space-16: 4rem;
+  --oz-dur-fast: 120ms;
+  --oz-ease-out: cubic-bezier(0.22, 0.8, 0.28, 1);
+
+  --tree-canopy: var(--primary);
+  --tree-canopy-deep: color-mix(in oklab, var(--primary) 82%, var(--foreground));
+  --tree-leaf: var(--muted-foreground);
+  --tree-sap: oklch(0.7 0.15 65);
+  --tree-bark: var(--muted-foreground);
+  --tree-glow: color-mix(in oklab, var(--ring) 35%, transparent);
+  --tree-sap-glow: color-mix(in oklab, oklch(0.7 0.15 65) 30%, transparent);
+  --tree-panel: var(--card);
+  --tree-well: var(--muted);
+  --tree-hair: var(--border);
+
+  --tok-key: var(--foreground);
+  --tok-string: oklch(0.5 0.13 150);
+  --tok-number: oklch(0.55 0.14 55);
+  --tok-bool: oklch(0.5 0.2 295);
+  --tok-null: var(--muted-foreground);
+  --tok-punct: var(--muted-foreground);
+
+  --diff-add: oklch(0.5 0.13 150);
+  --diff-add-bg: oklch(0.7 0.13 150 / 16%);
+  --diff-rem: oklch(0.52 0.19 27);
+  --diff-rem-bg: oklch(0.6 0.19 27 / 12%);
+  --diff-chg: oklch(0.55 0.14 55);
+  --diff-chg-bg: oklch(0.75 0.15 70 / 16%);
+}
+
+.dark {
+  --tok-string: oklch(0.78 0.14 150);
+  --tok-number: oklch(0.8 0.13 65);
+  --tok-bool: oklch(0.78 0.14 295);
+  --diff-add: oklch(0.78 0.14 150);
+  --diff-add-bg: oklch(0.7 0.13 150 / 20%);
+  --diff-rem: oklch(0.75 0.15 27);
+  --diff-rem-bg: oklch(0.7 0.17 27 / 16%);
+  --diff-chg: oklch(0.8 0.13 65);
+  --diff-chg-bg: oklch(0.75 0.15 70 / 18%);
+}
+
+html {
+  font-size: 18px;
+}
+body {
+  line-height: 1.6;
+}
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-mono);
+}

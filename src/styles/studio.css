@@ -1,44 +1,11 @@
 /* ===== oriz-json studio styles — data-tree identity ===== */
 
-/* Hero */
-.hero {
-  padding: var(--oz-space-12) 0 var(--oz-space-8);
-  position: relative;
-}
-.hero__eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-family: var(--oz-font-mono);
-  font-size: 0.8rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--tree-canopy);
-  background: var(--tree-well);
-  border: 1px solid var(--tree-hair);
-  padding: 0.3rem 0.7rem;
-  border-radius: var(--oz-radius-full);
-}
-.hero h1 {
-  font-size: clamp(2.4rem, 6vw, 4.2rem);
-  font-weight: 600;
-  margin: var(--oz-space-4) 0 var(--oz-space-3);
-  max-width: 20ch;
-}
-.hero h1 .accent {
-  color: var(--tree-canopy);
-  font-style: italic;
-}
-.hero__sub {
-  font-size: clamp(1.05rem, 2vw, 1.3rem);
-  color: var(--oz-muted);
-  max-width: 56ch;
-  margin-bottom: var(--oz-space-6);
-}
+/* Feature chips */
 .hero__features {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  padding-top: 0.5rem;
 }
 .hero__features span {
   font-family: var(--oz-font-mono);
@@ -49,50 +16,10 @@
   background: var(--tree-panel);
   color: var(--oz-muted);
 }
-.hero__privacy {
-  margin-top: var(--oz-space-6);
-  font-size: 0.9rem;
-  color: var(--tree-canopy);
-  display: inline-flex;
-  gap: 0.4rem;
-  align-items: center;
-}
-
-/* signature: growing tree SVG mark */
-.tree-mark {
-  position: absolute;
-  right: 0;
-  top: 2rem;
-  width: min(38%, 320px);
-  opacity: 0.9;
-  pointer-events: none;
-}
-.tree-mark path,
-.tree-mark circle {
-  animation: grow 1.6s var(--oz-ease-out) both;
-}
-.tree-mark circle {
-  animation-delay: 0.9s;
-}
-@keyframes grow {
-  from {
-    stroke-dashoffset: 400;
-    opacity: 0;
-  }
-  to {
-    stroke-dashoffset: 0;
-    opacity: 1;
-  }
-}
-@media (max-width: 820px) {
-  .tree-mark {
-    display: none;
-  }
-}
 
 /* Studio */
 .studio {
-  margin-block: var(--oz-space-8) var(--oz-space-16);
+  margin: 0;
 }
 .tabs {
   display: flex;
@@ -564,34 +491,4 @@ label.chip {
 }
 .tree-row--close .tree-connector--close {
   display: none;
-}
-
-/* how-it-works cards */
-.how {
-  margin-block: var(--oz-space-16);
-}
-.how h2 {
-  font-size: 1.6rem;
-  margin-bottom: var(--oz-space-6);
-}
-.how-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--oz-space-4);
-}
-.how-card {
-  border: 1px solid var(--tree-hair);
-  border-radius: var(--oz-radius-l);
-  padding: var(--oz-space-5);
-  background: var(--tree-panel);
-}
-.how-card h3 {
-  font-size: 1.05rem;
-  margin-bottom: 0.4rem;
-  color: var(--tree-canopy);
-}
-.how-card p {
-  margin: 0;
-  color: var(--oz-muted);
-  font-size: 0.9rem;
 }
