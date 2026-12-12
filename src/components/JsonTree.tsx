@@ -1,4 +1,6 @@
-import { useState, useMemo, useCallback } from 'react'
+import { Button } from '@chirag127/oriz-shell/ui/button'
+import { ChevronRight } from 'lucide-react'
+import { useCallback, useMemo, useState } from 'react'
 
 interface NodeProps {
   k: string | number | null
@@ -45,16 +47,17 @@ function TreeNode({ k, value, depth, last, defaultOpen }: NodeProps) {
       <div className="tree-row">
         <span className="tree-connector" aria-hidden="true" />
         {branch ? (
-          <button
-            className="tree-toggle"
+          <Button
+            variant="ghost"
+            size="icon-xs"
             aria-expanded={open}
+            aria-label={open ? 'Collapse' : 'Expand'}
             onClick={() => setOpen((o) => !o)}
-            title={open ? 'Collapse' : 'Expand'}
           >
-            <span className={`tree-caret ${open ? 'is-open' : ''}`} aria-hidden="true" />
-          </button>
+            <ChevronRight className={`transition-transform ${open ? 'rotate-90' : ''}`} aria-hidden="true" />
+          </Button>
         ) : (
-          <span className="tree-toggle tree-toggle--leaf" aria-hidden="true" />
+          <span className="inline-block size-6 shrink-0" aria-hidden="true" />
         )}
         {k !== null && <span className="tree-key">{typeof k === 'number' ? k : `"${k}"`}</span>}
         {k !== null && <span className="tk-punct">: </span>}
@@ -62,10 +65,10 @@ function TreeNode({ k, value, depth, last, defaultOpen }: NodeProps) {
           <span className="tree-bracket">
             <span className="tk-punct">{bracket[0]}</span>
             {!open && (
-              <button className="tree-collapsed" onClick={() => setOpen(true)}>
+              <Button variant="secondary" size="xs" className="mx-1" onClick={() => setOpen(true)}>
                 {count} {t === 'array' ? 'item' : 'key'}
                 {count === 1 ? '' : 's'}
-              </button>
+              </Button>
             )}
             {!open && <span className="tk-punct">{bracket[1]}</span>}
           </span>
@@ -86,8 +89,7 @@ function TreeNode({ k, value, depth, last, defaultOpen }: NodeProps) {
             />
           ))}
           <div className="tree-row tree-row--close">
-            <span className="tree-connector tree-connector--close" aria-hidden="true" />
-            <span className="tree-toggle tree-toggle--leaf" aria-hidden="true" />
+            <span className="inline-block size-6 shrink-0" aria-hidden="true" />
             <span className="tk-punct">{bracket[1]}</span>
           </div>
         </div>
@@ -106,13 +108,13 @@ export default function JsonTree({ data }: { data: unknown }) {
   const root = useMemo(() => data, [data])
   return (
     <div className="tree">
-      <div className="tree-controls">
-        <button className="chip" onClick={() => onExpand(true)}>
+      <div className="mb-4 flex gap-2">
+        <Button variant="outline" size="sm" onClick={() => onExpand(true)}>
           Expand all
-        </button>
-        <button className="chip" onClick={() => onExpand(false)}>
+        </Button>
+        <Button variant="outline" size="sm" onClick={() => onExpand(false)}>
           Collapse all
-        </button>
+        </Button>
       </div>
       <div className="tree-body" key={nonce}>
         <TreeNode k={null} value={root} depth={0} last={true} defaultOpen={expandAll} />

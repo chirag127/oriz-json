@@ -2,6 +2,8 @@
 import Layout from '../layouts/Layout.astro'
 import JsonSidebar from '../components/JsonSidebar.astro'
 import JsonStudio from '../components/JsonStudio.tsx'
+import { Badge } from '@chirag127/oriz-shell/ui/badge'
+import { Card, CardContent, CardHeader, CardTitle } from '@chirag127/oriz-shell/ui/card'
 import '../styles/studio.css'
 
 const features = ['Beautify', 'Minify', 'Validate', 'Tree viewer', 'JSONPath', 'JSON ↔ CSV', 'Diff', 'Sort keys']
@@ -36,7 +38,7 @@ const cards = [
           No upload. No signup.
         </p>
         <div class="hero__features">
-          {features.map((f) => <span>{f}</span>)}
+          {features.map((f) => <Badge variant="outline" className="h-auto px-3 py-1 font-mono text-xs">{f}</Badge>)}
         </div>
       </div>
       <section id="studio" aria-label="JSON studio" class="mt-5 scroll-mt-4 rounded-xl border bg-card p-4 shadow-xs sm:p-6">
@@ -46,9 +48,11 @@ const cards = [
         <h2 class="text-2xl font-semibold">Everything runs in your tab</h2>
         <ul class="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
           {cards.map(([h, p]) => (
-            <li class="rounded-lg border bg-card p-4">
-              <h3 class="text-lg font-semibold">{h}</h3>
-              <p class="mt-1 text-sm text-muted-foreground">{p}</p>
+            <li>
+              <Card size="sm" className="h-full">
+                <CardHeader><CardTitle><h3 class="text-lg font-semibold">{h}</h3></CardTitle></CardHeader>
+                <CardContent><p class="text-sm text-muted-foreground">{p}</p></CardContent>
+              </Card>
             </li>
           ))}
         </ul>
