@@ -2,7 +2,7 @@
 
 > JSON power tool that runs 100% in your browser — format, validate, tree view, JSONPath, JSON↔CSV, diff, sort keys.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/License-AGPL--3.0--or--later-yellow.svg)](./LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/chirag127/oriz-json?style=social)](https://github.com/chirag127/oriz-json/stargazers)
 [![last commit](https://img.shields.io/github/last-commit/chirag127/oriz-json)](https://github.com/chirag127/oriz-json/commits/main)
 [![Astro](https://img.shields.io/badge/built%20with-Astro-ff5d01?logo=astro&logoColor=white)](https://astro.build)
@@ -82,4 +82,4 @@ Stable.
 
 ## License
 
-MIT © 2026 Chirag Singhal
+AGPL-3.0-or-later © 2026 Chirag Singhal
